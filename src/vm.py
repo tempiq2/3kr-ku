@@ -69,8 +69,8 @@ class Machine:
             self.accumulator = self.memory.read_word(self.accumulator + arg)
         elif op == "store":
             self.memory.write_word(arg, self.accumulator)
-        else:
-            raise ValueError(f"Unsupported operation: {op}")
+        elif op == "xor":
+            self.accumulator ^= self.memory.read_word(arg)
         self.steps += 1
 
     def run(self) -> None:

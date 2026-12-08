@@ -50,3 +50,16 @@ class MachineTests(unittest.TestCase):
                              [("0", "1"), ("1", "2"), ("2", "0")])
             with self.assertRaises(ValueError):
                 write_dump(memory, path, 3, 2)
+
+    def test_xor_and_write_back(self):
+        source = ("- {op: const, arg: 170}\n- {op: store, arg: 1000}\n"
+                  "- {op: const, arg: 204}\n- {op: xor, arg: 1000}\n"
+                  "- {op: store, arg: 1100}")
+        machine = Machine(assemble(parse_source(source)))
+        machine.run()
+        self.assertEqual(machine.accumulator, 102)
+        self.assertEqual(machine.memory.read_word(1100), 102)
+
+    def test_uninitialized_memory_is_zero(self):
+        memory = Memory(b"")
+        self.assertEqual(memory.read_word(2000), 0)
