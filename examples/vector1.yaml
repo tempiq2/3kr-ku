@@ -1,0 +1,45 @@
+# Вектор 1: [1, 2, 3, 4, 5]
+# Вектор 2 до XOR: [5, 4, 3, 2, 1]
+# После XOR вектор 2: [4, 6, 0, 6, 4]
+# Инициализация обоих векторов в общей памяти.
+- {op: const, arg: 1}
+- {op: store, arg: 1000}
+- {op: const, arg: 2}
+- {op: store, arg: 1004}
+- {op: const, arg: 3}
+- {op: store, arg: 1008}
+- {op: const, arg: 4}
+- {op: store, arg: 1012}
+- {op: const, arg: 5}
+- {op: store, arg: 1016}
+- {op: const, arg: 5}
+- {op: store, arg: 1100}
+- {op: const, arg: 4}
+- {op: store, arg: 1104}
+- {op: const, arg: 3}
+- {op: store, arg: 1108}
+- {op: const, arg: 2}
+- {op: store, arg: 1112}
+- {op: const, arg: 1}
+- {op: store, arg: 1116}
+# Вектор 2[i] = вектор 1[i] XOR вектор 2[i].
+- {op: const, arg: 1000}
+- {op: load, arg: 0}
+- {op: xor, arg: 1100}
+- {op: store, arg: 1100}
+- {op: const, arg: 1004}
+- {op: load, arg: 0}
+- {op: xor, arg: 1104}
+- {op: store, arg: 1104}
+- {op: const, arg: 1008}
+- {op: load, arg: 0}
+- {op: xor, arg: 1108}
+- {op: store, arg: 1108}
+- {op: const, arg: 1012}
+- {op: load, arg: 0}
+- {op: xor, arg: 1112}
+- {op: store, arg: 1112}
+- {op: const, arg: 1016}
+- {op: load, arg: 0}
+- {op: xor, arg: 1116}
+- {op: store, arg: 1116}
