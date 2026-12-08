@@ -5,6 +5,8 @@ import sys
 from pathlib import Path
 
 from .assembler import AssemblyError, assemble, load_source
+from .dump import write_dump
+from .vm import Machine
 
 
 def make_parser() -> argparse.ArgumentParser:
@@ -15,6 +17,11 @@ def make_parser() -> argparse.ArgumentParser:
     asm.add_argument("source", help="YAML source file")
     asm.add_argument("output", help="binary output file")
     asm.add_argument("--test", action="store_true", help="show encoded instructions")
+    run = sub.add_parser("run", help="execute a binary program")
+    run.add_argument("binary", help="binary program file")
+    run.add_argument("output", help="XML memory dump file")
+    run.add_argument("--start", required=True, type=int, help="first byte address")
+    run.add_argument("--end", required=True, type=int, help="last byte address (inclusive)")
     return parser
 
 
@@ -32,11 +39,24 @@ def assemble_cli(args: argparse.Namespace) -> None:
         print(f"Instructions: {len(instructions)}; bytes: {len(data)}")
 
 
+def run_cli(args: argparse.Namespace) -> None:
+    """Execute the program and write the selected XML memory range."""
+    if Path(args.binary).resolve() == Path(args.output).resolve():
+        raise ValueError("Binary and output must be different files")
+    machine = Machine(Path(args.binary).read_bytes())
+    machine.run()
+    write_dump(machine.memory, args.output, args.start, args.end)
+    print(f"Instructions executed: {machine.steps}; dump: {args.output}")
+
+
 def main() -> int:
     """Execute a subcommand and return a suitable process status."""
     args = make_parser().parse_args()
     try:
-        assemble_cli(args)
+        if args.command == "assemble":
+            assemble_cli(args)
+        else:
+            run_cli(args)
     except (AssemblyError, ValueError, OSError, UnicodeError) as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1

@@ -1,0 +1,6 @@
+# Place a number in memory and copy it to another address.
+- {op: const, arg: 12345}
+- {op: store, arg: 1000}
+- {op: const, arg: 1000}
+- {op: load, arg: 0}
+- {op: store, arg: 1100}
