@@ -1,0 +1,5 @@
+# Four encoding examples from variant 18; this file tests assembly only.
+- {op: const, arg: 716}
+- {op: load, arg: 95}
+- {op: store, arg: 213}
+- {op: xor, arg: 967}
