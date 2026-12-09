@@ -6,6 +6,9 @@ from pathlib import Path
 import yaml
 
 
+INSTRUCTION_SIZE = 4
+
+
 @dataclass(frozen=True)
 class CommandSpec:
     """Opcode and operand width for one instruction."""
@@ -65,7 +68,8 @@ def load_source(path: str) -> list[Instruction]:
 def encode_instruction(instruction: Instruction) -> bytes:
     """Encode one instruction as a little-endian 32-bit word."""
     spec = SPECS[instruction.op]
-    return (spec.opcode | (instruction.arg << 4)).to_bytes(4, "little")
+    word = spec.opcode | (instruction.arg << 4)
+    return word.to_bytes(INSTRUCTION_SIZE, "little")
 
 
 def assemble(instructions: list[Instruction]) -> bytes:
@@ -75,7 +79,7 @@ def assemble(instructions: list[Instruction]) -> bytes:
 
 def decode_instruction(data: bytes) -> Instruction:
     """Decode a four-byte instruction and check reserved bits."""
-    if len(data) != 4:
+    if len(data) != INSTRUCTION_SIZE:
         raise AssemblyError("An instruction must contain exactly four bytes")
     word = int.from_bytes(data, "little")
     opcode = word & 15

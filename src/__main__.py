@@ -4,7 +4,7 @@ import argparse
 import sys
 from pathlib import Path
 
-from .assembler import AssemblyError, assemble, load_source
+from .assembler import INSTRUCTION_SIZE, AssemblyError, assemble, load_source
 from .dump import write_dump
 from .vm import Machine
 
@@ -16,12 +16,18 @@ def make_parser() -> argparse.ArgumentParser:
     asm = sub.add_parser("assemble", help="assemble a YAML program")
     asm.add_argument("source", help="YAML source file")
     asm.add_argument("output", help="binary output file")
-    asm.add_argument("--test", action="store_true", help="show encoded instructions")
+    asm.add_argument(
+        "--test", action="store_true", help="show encoded instructions"
+    )
     run = sub.add_parser("run", help="execute a binary program")
     run.add_argument("binary", help="binary program file")
     run.add_argument("output", help="XML memory dump file")
-    run.add_argument("--start", required=True, type=int, help="first byte address")
-    run.add_argument("--end", required=True, type=int, help="last byte address (inclusive)")
+    run.add_argument(
+        "--start", required=True, type=int, help="first byte address"
+    )
+    run.add_argument(
+        "--end", required=True, type=int, help="last byte address (inclusive)"
+    )
     return parser
 
 
@@ -34,7 +40,8 @@ def assemble_cli(args: argparse.Namespace) -> None:
     Path(args.output).write_bytes(data)
     if args.test:
         for index, item in enumerate(instructions):
-            raw = data[index * 4:index * 4 + 4].hex(" ").upper()
+            offset = index * INSTRUCTION_SIZE
+            raw = data[offset:offset + INSTRUCTION_SIZE].hex(" ").upper()
             print(f"{index + 1}: {item.op} {item.arg} -> {raw}")
         print(f"Instructions: {len(instructions)}; bytes: {len(data)}")
 

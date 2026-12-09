@@ -1,6 +1,6 @@
 """XML memory dump for the virtual machine."""
 
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as xml
 from pathlib import Path
 
 from .vm import MAX_DUMP_CELLS, Memory
@@ -13,11 +13,13 @@ def write_dump(memory: Memory, path: str, start: int, end: int) -> None:
     Memory.check(start)
     Memory.check(end)
     if end - start + 1 > MAX_DUMP_CELLS:
-        raise ValueError(f"Dump cannot contain more than {MAX_DUMP_CELLS} bytes")
-    root = ET.Element("memory", start=str(start), end=str(end))
+        raise ValueError(
+            f"Dump cannot contain more than {MAX_DUMP_CELLS} bytes"
+        )
+    root = xml.Element("memory", start=str(start), end=str(end))
     for address in range(start, end + 1):
-        cell = ET.SubElement(root, "cell", address=str(address))
+        cell = xml.SubElement(root, "cell", address=str(address))
         cell.text = str(memory.read_byte(address))
-    tree = ET.ElementTree(root)
-    ET.indent(tree, space="  ")
+    tree = xml.ElementTree(root)
+    xml.indent(tree, space="  ")
     tree.write(Path(path), encoding="utf-8", xml_declaration=True)

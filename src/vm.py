@@ -1,9 +1,11 @@
 """A byte-addressed unified-memory virtual machine."""
 
-from .assembler import decode_instruction
+from .assembler import INSTRUCTION_SIZE, decode_instruction
 
 MEMORY_SIZE = 1 << 26
 MAX_DUMP_CELLS = 65536
+MAX_BYTE_VALUE = 255
+WORD_SIZE = 4
 
 
 class Memory:
@@ -28,20 +30,22 @@ class Memory:
     def write_byte(self, address: int, value: int) -> None:
         """Write a byte at an address."""
         self.check(address)
-        if not 0 <= value <= 255:
+        if not 0 <= value <= MAX_BYTE_VALUE:
             raise ValueError("A memory byte must be between 0 and 255")
         self.cells[address] = value
 
     def read_word(self, address: int) -> int:
         """Read a little-endian unsigned 32-bit word."""
-        self.check(address, 4)
-        return int.from_bytes(bytes(self.read_byte(address + i) for i in range(4)),
-                              "little")
+        self.check(address, WORD_SIZE)
+        data = bytes(
+            self.read_byte(address + offset) for offset in range(WORD_SIZE)
+        )
+        return int.from_bytes(data, "little")
 
     def write_word(self, address: int, value: int) -> None:
         """Write a little-endian unsigned 32-bit word."""
-        self.check(address, 4)
-        for offset, byte in enumerate(value.to_bytes(4, "little")):
+        self.check(address, WORD_SIZE)
+        for offset, byte in enumerate(value.to_bytes(WORD_SIZE, "little")):
             self.write_byte(address + offset, byte)
 
 
@@ -49,8 +53,11 @@ class Machine:
     """Fetch and execute instructions from the same memory as the data."""
 
     def __init__(self, program: bytes):
-        if not program or len(program) % 4:
-            raise ValueError("Binary must contain a non-empty sequence of 4-byte instructions")
+        if not program or len(program) % INSTRUCTION_SIZE:
+            raise ValueError(
+                "Binary must contain a non-empty sequence of "
+                "4-byte instructions"
+            )
         self.memory = Memory(program)
         self.accumulator = 0
         self.pc = 0
@@ -59,9 +66,11 @@ class Machine:
 
     def step(self) -> None:
         """Fetch one current instruction from memory and execute it."""
-        raw = bytes(self.memory.read_byte(self.pc + i) for i in range(4))
+        raw = bytes(
+            self.memory.read_byte(self.pc + i) for i in range(INSTRUCTION_SIZE)
+        )
         instruction = decode_instruction(raw)
-        self.pc += 4
+        self.pc += INSTRUCTION_SIZE
         op, arg = instruction.op, instruction.arg
         if op == "const":
             self.accumulator = arg
