@@ -4,7 +4,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as xml
 from pathlib import Path
 
 from src.assembler import assemble, load_source
@@ -23,14 +23,17 @@ class VectorTests(unittest.TestCase):
     def test_vectors(self):
         for i, (first, second, expected) in enumerate(CASES, 1):
             with self.subTest(example=i):
-                machine = Machine(assemble(load_source(f"examples/vector{i}.yaml")))
+                instructions = load_source(f"examples/vector{i}.yaml")
+                machine = Machine(assemble(instructions))
                 machine.run()
                 self.assertEqual(machine.steps, 40)
                 self.assertEqual([machine.memory.read_word(1000 + 4*j)
                                   for j in range(5)], first)
                 self.assertEqual([machine.memory.read_word(1100 + 4*j)
                                   for j in range(5)], expected)
-                self.assertEqual(expected, [a ^ b for a, b in zip(first, second)])
+                self.assertEqual(
+                    expected, [a ^ b for a, b in zip(first, second)]
+                )
 
     def test_cli_xml(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -45,7 +48,7 @@ class VectorTests(unittest.TestCase):
                                   output, "--start", "1100", "--end", "1119"],
                                  capture_output=True, text=True)
             self.assertEqual(run.returncode, 0, run.stderr)
-            root = ET.parse(output).getroot()
+            root = xml.parse(output).getroot()
             data = bytes(int(cell.text) for cell in root)
             self.assertEqual(len(data), 20)
             self.assertEqual([int.from_bytes(data[j:j+4], "little")
@@ -57,8 +60,10 @@ class VectorTests(unittest.TestCase):
             output = Path(directory) / "result.xml"
             binary.write_bytes(b"\x01\x00\x00\x00")
             output.write_text("keep", encoding="utf-8")
-            run = subprocess.run([sys.executable, "-m", "src", "run", str(binary),
-                                  str(output), "--start", "0", "--end", "3"],
-                                 capture_output=True, text=True)
+            command = [
+                sys.executable, "-m", "src", "run", str(binary),
+                str(output), "--start", "0", "--end", "3",
+            ]
+            run = subprocess.run(command, capture_output=True, text=True)
             self.assertNotEqual(run.returncode, 0)
             self.assertEqual(output.read_text(encoding="utf-8"), "keep")

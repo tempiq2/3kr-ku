@@ -7,7 +7,8 @@ from src.assembler import AssemblyError, parse_source
 
 class ParseTests(unittest.TestCase):
     def test_valid_instructions(self):
-        instructions = parse_source("- {op: const, arg: 716}\n- {op: load, arg: 95}")
+        source = "- {op: const, arg: 716}\n- {op: load, arg: 95}"
+        instructions = parse_source(source)
         self.assertEqual([(x.op, x.arg) for x in instructions],
                          [("const", 716), ("load", 95)])
 

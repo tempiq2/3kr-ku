@@ -2,7 +2,7 @@
 
 import tempfile
 import unittest
-import xml.etree.ElementTree as ET
+import xml.etree.ElementTree as xml
 from pathlib import Path
 
 from src.assembler import assemble, load_source, parse_source
@@ -26,7 +26,7 @@ class MachineTests(unittest.TestCase):
         self.assertEqual(machine.accumulator, 77)
 
     def test_unified_memory_self_modification(self):
-        # Write the encoded instruction 'const 9' over the next instruction.
+        """Check that the VM executes the overwritten instruction const 9."""
         program = "- {op: const, arg: 156}\n- {op: store, arg: 8}\n" \
                   "- {op: const, arg: 0}"
         machine = Machine(assemble(parse_source(program)))
@@ -45,7 +45,7 @@ class MachineTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             path = str(Path(directory) / "dump.xml")
             write_dump(memory, path, 0, 2)
-            root = ET.parse(path).getroot()
+            root = xml.parse(path).getroot()
             self.assertEqual([(c.get("address"), c.text) for c in root],
                              [("0", "1"), ("1", "2"), ("2", "0")])
             with self.assertRaises(ValueError):
